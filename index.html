@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS At-Tadzkirah - Imam Al-Qurtubi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Phosphor) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .arabic-text { font-family: 'Amiri', serif; font-size: 1.6em; line-height: 2.4; text-align: right; direction: rtl; color: #1e293b; margin-bottom: 0.5rem; }
+        
+        /* Custom Scrollbar */
+        .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: #0f172a; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Animation */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+
+    <script>
+        function lmsApp() {
+            return {
+                mobileMenuOpen: false, 
+                currentModuleIndex: 0,
+                activeTab: 'Resume',
+                readModules: new Set(),
+                
+                // Quiz State
+                quizStarted: false,
+                currentQuestionIndex: 0,
+                score: 0,
+                showQuizResult: false,
+                selectedOption: null,
+                isCorrect: null, 
+                
+                get progressPercentage() {
+                    const totalItems = this.modules.length; 
+                    const readCount = this.readModules.size;
+                    return Math.round((readCount / totalItems) * 100);
+                },
+
+                toggleMobileMenu() { 
+                    this.mobileMenuOpen = !this.mobileMenuOpen; 
+                },
+
+                selectModule(index) {
+                    this.currentModuleIndex = index;
+                    this.activeTab = 'Resume';
+                    this.mobileMenuOpen = false; // Auto close dropdown on selection
+                    
+                    if (this.modules[index].type === 'quiz' && !this.quizStarted) {
+                        this.restartQuiz();
+                    }
+                },
+
+                markAsRead(index) {
+                    this.readModules.add(index);
+                    document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+                    if (index < this.modules.length - 1) {
+                        setTimeout(() => this.selectModule(index + 1), 500);
+                    }
+                },
+
+                // Quiz Logic
+                selectAnswer(optionIndex) {
+                    if (this.selectedOption !== null) return;
+                    this.selectedOption = optionIndex;
+                    const question = this.quizQuestions[this.currentQuestionIndex];
+                    if (optionIndex === question.correct) {
+                        this.isCorrect = true;
+                        this.score++;
+                    } else {
+                        this.isCorrect = false;
+                    }
+                },
+                nextQuestion() {
+                    if (this.currentQuestionIndex < this.quizQuestions.length - 1) {
+                        this.currentQuestionIndex++;
+                        this.selectedOption = null;
+                        this.isCorrect = null;
+                    } else {
+                        this.showQuizResult = true;
+                        this.readModules.add(this.currentModuleIndex);
+                    }
+                },
+                restartQuiz() {
+                    this.currentQuestionIndex = 0;
+                    this.score = 0;
+                    this.showQuizResult = false;
+                    this.selectedOption = null;
+                    this.isCorrect = null;
+                },
+
+                // DATA MODUL (FULL CONTENT)
+                modules: [
+                    // --- MODUL DASAR ---
+                    {
+                        category: "Modul Dasar",
+                        title: "Bab I: Pendahuluan",
+                        subtitle: "Biografi & Manhaj Al-Qurtubi",
+                        icon: "ph-book-bookmark",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Penulis adalah Imam Al-Qurtubi (Abu Abdillah Muhammad bin Ahmad bin Abi Bakr bin Farh al-Ansharī al-Khazrajī al-Andalusî al-Qurtubī), lahir pada tahun 1214 M di Qurtuba (Cordova), Andalusia.",
+                                "Beliau hidup di masa Dinasti Al-Muwahidin dan menjadi saksi mata jatuhnya Cordova ke tangan tentara Kristen pada tahun 1236 M.",
+                                "Tragedi kejatuhan Cordova memaksanya untuk berhijrah (pindah), pertama ke Alexandria, Mesir, kemudian menetap di Kairo hingga wafat pada 29 April 1273 M (671 H).",
+                                "Secara personal, para ahli sejarah menggambarkannya sebagai sosok yang sangat sederhana, zuhud, rendah hati, dan 'arif yang mendedikasikan waktunya murni untuk beribadah dan menulis.",
+                                "Identitas Akademik: Beliau adalah seorang ulama yang mengikuti mazhab Fikih Maliki dan Akidah Ash'ari (Sunni), serta aktif membela akidah Sunni dan mengkritik Mu'tazilah.",
+                                "Karya monumental lainnya selain At-Tadzkirah adalah tafsirnya yang agung, Al-Jami' li Ahkam al-Qur'an (Kompilasi Hukum-hukum Al-Qur'an).",
+                                "Judul lengkap kitab ini adalah 'At-Tadzkirah fi Ahwal al-Mauta wa Umur al-Akhirah' (Peringatan tentang Keadaan Orang-Orang Mati dan Perkara-Perkara Akhirat).",
+                                "Metodologi (Manhaj): Berbasis Al-Qur'an sebagai landasan utama setiap bab, diperkuat dengan Hadis (takhrij), dan mengutip Atsar Sahabat, Tabi'in, serta ulama salaf.",
+                                "Sifat kitab adalah Mawsu'ah (Ensiklopedis), mengumpulkan semua riwayat yang berkaitan dengan satu topik eskatologi, baik yang shahih maupun yang daif, untuk didiskusikan (munāqasyah) dan ditarjih.",
+                                "Penting: Karena memuat riwayat daif untuk tujuan tarhib (peringatan), pengajaran kitab ini di era modern idealnya menggunakan edisi yang telah di-tahqiq atau menggunakan Mukhtashar."
+                            ],
+                            quotes: [
+                                { arabic: "التَّذْكِرَةُ بِأَحْوَالِ الْمَوْتَى وَأُمُورِ الْآخِرَةِ", text: "At-Tadzkirah bi Ahwalil Mauta wa Umuril Akhirah (Peringatan tentang Keadaan Orang-Orang Mati dan Perkara-Perkara Akhirat).", source: "Judul Kitab Asli" },
+                                { arabic: "", text: "Tujuannya, sebagaimana tersirat dari judulnya (Tadzkirah = Peringatan), adalah untuk menjadi pengingat bagi yang hidup agar mempersiapkan bekal menghadapi kehidupan abadi.", source: "Analisis Kitab" }
+                            ],
+                            enrichment: [
+                                { title: "Konteks Historis", desc: "Penulisan kitab ini tidak lepas dari trauma sejarah umat Islam di Andalusia. Nuansa 'peringatan' yang kuat merefleksikan urgensi menyelamatkan iman di tengah runtuhnya peradaban fisik dan ancaman eksternal yang nyata." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Modul Dasar",
+                        title: "Bab II: Biografi",
+                        subtitle: "Profil Intelektual Penulis",
+                        icon: "ph-user-circle",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Nama Lengkap: Abû Abdillah Muhammad bin Ahmad bin Abi Bakr bin Farh al-Ansharī al-Khazrajī al-Andalusî al-Qurtubī.",
+                                "Kelahiran: Lahir tahun 1214 M di Cordova, Andalusia (Spanyol), pada masa kejayaan ilmu pengetahuan Dinasti Al-Muwahidin.",
+                                "Perjalanan Intelektual: Dibentuk oleh tragedi jatuhnya Cordova (1236 M), yang memicunya hijrah ke Alexandria untuk mendalami hadis dan tafsir, lalu menetap di Kairo.",
+                                "Karakter Pribadi: Dikenal sangat zuhud, sederhana dalam berpakaian (hanya memiliki satu gamis), rendah hati, dan menghabiskan waktunya untuk ilmu dan ibadah.",
+                                "Afiliasi Mazhab: Fikih Maliki dan Akidah Ash'ari. Beliau dikenal sangat gigih membela paham Ahlus Sunnah wal Jama'ah.",
+                                "Wafat: Meninggal dunia di Mesir pada tanggal 29 April 1273 M (671 H) dan dimakamkan di sana.",
+                                "Karya Tulis: Selain At-Tadzkirah dan Al-Jami' li Ahkam al-Qur'an, beliau juga menulis At-Tidzkar fi Afdhal al-Adzkar dan Al-Asna fi Syarh Asma'illah al-Husna."
+                            ],
+                            quotes: [],
+                            enrichment: [
+                                { title: "Hijrah Ilmu", desc: "Perpindahan Al-Qurtubi dari Barat Islam (Andalusia) ke Timur Islam (Mesir) merupakan contoh tradisi Rihlah fi Thalabil Ilmi yang memperkaya khazanah keilmuan Islam dengan menggabungkan tradisi intelektual kedua wilayah." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Modul Dasar",
+                        title: "Bab III: Metodologi",
+                        subtitle: "Manhaj Penulisan Kitab",
+                        icon: "ph-tree-structure",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Berbasis Al-Qur'an: Memulai setiap bab dengan ayat-ayat relevan sebagai landasan primer.",
+                                "Diperkuat Hadis: Menyertakan hadis Nabi SAW sebagai dalil sekunder dengan menyebutkan sumbernya (takhrij).",
+                                "Kutipan Ulama: Mengutip pendapat Sahabat, Tabi'in, dan ulama salaf untuk memperkaya pemahaman.",
+                                "Diskusi (Munāqasyah): Memaparkan perbedaan pendapat ulama (khilafiyah) beserta argumentasinya secara objektif.",
+                                "Tarjih (Seleksi): Memilih pendapat yang dianggap paling kuat berdasarkan kekuatan dalil setelah diskusi.",
+                                "Sifat Ensiklopedis: Mengumpulkan semua riwayat terkait, termasuk yang daif, untuk tujuan kelengkapan wawasan.",
+                                "Penggunaan Hadis Daif: Terkadang mengutip hadis lemah untuk tujuan fadhail amal atau tarhib (peringatan), namun dengan catatan kritis.",
+                                "Implikasi Pedagogis: Mengajarkan kitab ini memerlukan kehati-hatian dalam memilah status hadis, disarankan menggunakan edisi tahqiq."
+                            ],
+                            quotes: [],
+                            enrichment: [
+                                { title: "Integritas Ilmiah", desc: "Meskipun bersifat ensiklopedis, Al-Qurtubi tetap menjaga integritas ilmiah dengan melakukan kritik sanad dan matan pada tempat-tempat yang diperlukan, serta tidak fanatik buta pada satu pendapat." }
+                            ]
+                        }
+                    },
+
+                    // --- 20 BAB UTAMA ---
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "1. Hakikat Kematian",
+                        subtitle: "Fikih Harapan & Larangan",
+                        icon: "ph-skull",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Hukum Mengharap Kematian: Dilarang (makruh/haram) mengharapkan kematian akibat musibah duniawi seperti sakit atau kemiskinan.",
+                                "Dalil Larangan: Hadis Nabi SAW yang melarang seseorang menginginkan kematian karena bahaya yang menimpanya.",
+                                "Pengecualian (Rukhshah): Dibolehkan berdoa meminta kematian bukan karena urusan dunia, tetapi jika khawatir tertimpa fitnah (ujian) yang merusak agama.",
+                                "Kematian sebagai Penebus: Bagi seorang Muslim, kematian itu sendiri berfungsi sebagai kafarat (penebus) atas dosa-dosa kecil yang pernah dilakukannya.",
+                                "Keutamaan Panjang Umur: Sebaik-baik manusia adalah yang panjang umurnya dan baik amalnya.",
+                                "Larangan Mencela Kematian: Kematian adalah 'tamu' atau 'perantara' yang menghubungkan kekasih (hamba) dengan Kekasihnya (Allah).",
+                                "Perintah Mengingat Kematian: Syariat memerintahkan untuk memperbanyak Dzikrul Maut (mengingat kematian) untuk melunakkan hati dan mencegah angan-angan panjang.",
+                                "Sarana Mengingat: Ziarah kubur adalah sarana praktis yang dianjurkan dengan adab mengucapkan salam dan mendoakan ahli kubur.",
+                                "Hukum Menangis: Dibolehkan menangis saat ziarah kubur selama tidak melakukan niyahah (meratap/meraung-raung)."
+                            ],
+                            quotes: [
+                                { arabic: "لَا يَتَمَنَّيَنَّ أَحَدُكُمُ الْمَوْتَ لِضُرٍّ نَزَلَ بِهِ", text: "Janganlah salah seorang dari kalian mengharapkan kematian karena musibah yang menimpanya.", source: "HR. Bukhari Muslim" },
+                                { arabic: "اللَّهُمَّ أَحْيِنِي مَا كَانَتِ الْحَيَاةُ خَيْرًا لِي، وَتَوَفَّنِي إِذَا كَانَتِ الْوَفَاةُ خَيْرًا لِي", text: "Ya Allah, hidupkanlah aku jika kehidupan itu lebih baik bagiku, dan wafatkanlah aku jika kematian itu lebih baik bagiku.", source: "Doa Nabi SAW (HR. Bukhari)" },
+                                { arabic: "أَكْثِرُوا ذِكْرَ هَاذِمِ اللَّذَّاتِ", text: "Perbanyaklah mengingat pemutus segala kenikmatan (kematian).", source: "HR. Tirmidzi" },
+                                { arabic: "كَفَى بِالْمَوْتِ وَاعِظًا", text: "Cukuplah kematian sebagai pemberi nasehat.", source: "Hadis (Ath-Thabrani)" },
+                                { arabic: "السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ", text: "Keselamatan bagi kalian wahai penghuni kubur dari kalangan mukminin dan muslimin...", source: "Doa Ziarah" }
+                            ],
+                            enrichment: [
+                                { title: "Psikologi Harapan", desc: "Larangan mengharap kematian mengajarkan resiliensi dan tawakkal. Islam memandang hidup sebagai ladang amal, sehingga memutus hidup berarti memutus peluang menambah kebaikan." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "2. Sakaratul Maut",
+                        subtitle: "Rasa Sakit & Husnul Khatimah",
+                        icon: "ph-heartbeat",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Dahsyatnya Rasa Sakit: Sakaratul maut digambarkan sangat menyakitkan, seperti 1000 tebasan pedang atau duri besi yang ditarik dari kain wol basah.",
+                                "Pengalaman Malaikat Maut: Riwayat (daif) menyebutkan Malaikat Maut sendiri merasakan sakit luar biasa saat mencabut nyawanya sendiri.",
+                                "Tanda Husnul Khatimah (Fisik): Dahi jenazah berkeringat (yarsyahu jabīnuhu) saat wafat.",
+                                "Tanda Husnul Khatimah (Waktu): Wafat pada malam atau hari Jumat (terjaga dari fitnah kubur).",
+                                "Tanda Husnul Khatimah (Lisan): Mengucapkan kalimat La ilaha illallah di akhir hayatnya.",
+                                "Kewajiban Husnudzon: Seorang hamba wajib berbaik sangka kepada Allah SWT saat menghadapi kematian.",
+                                "Kehadiran Setan: Setan datang menggoda manusia di saat-saat terakhirnya untuk menawarkan agama lain (Fitnah Sakaratul Maut).",
+                                "Proses Mukmin: Ruh orang beriman keluar dengan mudah seperti air mengalir dari mulut teko, disambut malaikat berwajah cerah.",
+                                "Proses Kafir: Ruh orang kafir dicabut dengan paksa dan kasar seperti duri besi dari kain basah, disambut malaikat berwajah hitam.",
+                                "Anjuran Talqin: Disunnahkan menuntun orang yang sedang nazak dengan kalimat Tauhid secara lembut tanpa memaksa."
+                            ],
+                            quotes: [
+                                { arabic: "لَا إِلَهَ إِلَّا اللَّهُ إِنَّ لِلْمَوْتِ سَكَرَاتٍ", text: "Tiada Tuhan selain Allah, sesungguhnya kematian itu memiliki sakarat (kepedihan yang memabukkan).", source: "Ucapan Nabi SAW" },
+                                { arabic: "موتُ الْمُؤْمِنِ بِعَرَقِ الْجَبِينِ", text: "Kematian seorang mukmin ditandai dengan keringat di dahi.", source: "HR. Tirmidzi" },
+                                { arabic: "أَنَا عِنْدَ ظَنِّ عَبْدِي بِي", text: "Aku sesuai prasangka hamba-Ku kepada-Ku.", source: "Hadis Qudsi" },
+                                { arabic: "لَقِّنُوا مَوْتَاكُمْ لَا إِلَهَ إِلَّا اللَّهُ", text: "Talqin-lah (tuntunlah) orang yang hendak wafat di antara kalian dengan La ilaha illallah.", source: "HR. Muslim" },
+                                { arabic: "تَخْرُجُ تَسِيلُ كَمَا تَسِيلُ الْقَطْرَةُ مِنْ فِي السِّقَاءِ", text: "(Ruh mukmin) keluar mengalir seperti tetesan air yang mengalir dari mulut teko.", source: "Hadis Al-Bara' bin 'Azib" },
+                                { arabic: "تُنْتَزَعُ كَمَا يُنْتَزَعُ السَّفُّودُ مِنَ الصُّوفِ الْمَبْلُولِ", text: "(Ruh kafir) dicabut paksa seperti besi berduri (Saffud) yang dicabut dari kain wol yang basah.", source: "Hadis Al-Bara' bin 'Azib" }
+                            ],
+                            enrichment: [
+                                { title: "Ujian Terakhir Iman", desc: "Sakaratul maut adalah medan pertempuran terakhir antara iman dan setan. Husnudzon kepada Allah adalah senjata pamungkas untuk memenangkan pertempuran ini dan meraih Husnul Khatimah." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "3. Alam Barzakh",
+                        subtitle: "Fitnah, Azab & Nikmat Kubur",
+                        icon: "ph-tombstone",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Definisi Barzakh: Secara bahasa berarti rintangan, dinding, atau pemisah antara dua hal (dunia dan akhirat).",
+                                "Fitnah Kubur: Ujian interogasi oleh dua malaikat, Munkar dan Nakir, yang digambarkan hitam kebiru-biruan.",
+                                "Pertanyaan Kubur: Manusia akan ditanya tentang Tuhannya, Agamanya, dan Nabinya (Lelaki yang diutus).",
+                                "Jawaban Mukmin: Allah Tuhanku, Islam Agamaku, Muhammad Nabiku. Ini adalah bentuk Tatsbit (peneguhan) dari Allah.",
+                                "Jawaban Kafir/Munafik: 'Ah, ah, aku tidak tahu. Aku hanya mengatakan apa yang dikatakan orang-orang.'",
+                                "Azab Kubur: Akidah Ahlus Sunnah meyakini adanya azab kubur. Dalil Al-Qur'an (QS Ghafir: 46) tentang Firaun dipapar api pagi dan petang.",
+                                "Bentuk Siksa: Himpitan kubur (Dhagthatul Qabr) yang meremukkan tulang rusuk, dipukul palu besi hingga berteriak.",
+                                "Penyebab Azab: Tidak menjaga kesucian dari air kencing dan melakukan Namimah (adu domba).",
+                                "Nikmat Kubur: Kubur dilapangkan 70x70 hasta, diterangi cahaya, dan dibukakan pintu menuju surga.",
+                                "Keadaan Arwah: Arwah mukmin saling bertemu dan bertanya kabar, arwah syuhada hidup di sisi Allah dalam burung hijau."
+                            ],
+                            quotes: [
+                                { arabic: "النَّارُ يُعْرَضُونَ عَلَيْهَا غُدُوًّا وَعَشِيًّا", text: "Mereka didedahkan kepada bahang api neraka pada waktu pagi dan petang (sebelum kiamat).", source: "QS. Ghafir: 46" },
+                                { arabic: "الْقَبْرُ رَوْضَةٌ مِنْ رِيَاضِ الْجَنَّةِ أَوْ حُفْرَةٌ مِنْ حُفَرِ النَّارِ", text: "Kubur adalah taman dari taman-taman surga, atau jurang dari jurang-jurang neraka.", source: "HR. Tirmidzi" },
+                                { arabic: "أَتَانِي مَلَكَانِ أَسْوَدَانِ أَزْرَقَانِ", text: "Datang kepadaku dua malaikat yang hitam kebiru-biruan (Munkar dan Nakir).", source: "Hadis" },
+                                { arabic: "نَمْ كَنَوْمَةِ الْعَرُوسِ", text: "Tidurlah seperti tidurnya pengantin baru.", source: "Ucapan Malaikat ke Mukmin" },
+                                { arabic: "أَنَا بَيْتُ الْغُرْبَةِ أَنَا بَيْتُ الْوَحْدَةِ أَنَا بَيْتُ التُّرَابِ أَنَا بَيْتُ الدُّدِ", text: "Aku rumah pengasingan, aku rumah sepi, aku rumah debu, aku rumah cacing.", source: "Ucapan Kubur" },
+                                { arabic: "فَإِنَّ لَهُ مَعِيشَةً ضَنكًا", text: "Maka sesungguhnya baginya penghidupan yang sempit (ditafsirkan azab kubur).", source: "QS. Taha: 124" }
+                            ],
+                            enrichment: [
+                                { title: "Logika Dalil Barzakh", desc: "Al-Qurtubi berargumentasi bahwa jika Firaun diazab 'pagi dan petang' sebelum kiamat (QS Ghafir: 46), maka itu pasti terjadi di alam Barzakh, karena di akhirat azabnya lebih dahsyat ('masukkanlah Firaun ke azab yang sangat keras')." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "4. Tanda Kiamat",
+                        subtitle: "Tanda Kecil & Kerusakan Moral",
+                        icon: "ph-warning",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Proporsi Pembahasan: Al-Qurtubi mendedikasikan hampir 40% isi kitab untuk membahas Fitnah dan Tanda Kiamat.",
+                                "Kategori Tanda: Dibagi menjadi Tanda Kecil (telah terjadi/sedang terjadi) dan Tanda Besar (Kubra - akan terjadi).",
+                                "Tanda Telah Terjadi: Diutus dan wafatnya Nabi SAW, Penaklukan Baitul Maqdis, Terbunuhnya Utsman bin Affan (Awal Fitnah).",
+                                "Hilangnya Ilmu: Ilmu agama diangkat dengan wafatnya para ulama, menyisakan kebodohan (Al-Jahl).",
+                                "Kerusakan Moral: Zina dan minum Khamr dilakukan secara terang-terangan dan dianggap biasa.",
+                                "Fenomena Ruwaibidhah: Orang bodoh dan hina yang berbicara mengurusi urusan publik/kepemimpinan.",
+                                "Materialisme: Manusia (penggembala) berlomba-lomba meninggikan bangunan.",
+                                "Masjid Megah: Masjid dihias megah untuk kebanggaan, namun kosong dari petunjuk dan dijadikan jalanan.",
+                                "Waktu Cepat: Zaman terasa semakin singkat (setahun rasa sebulan, sebulan rasa sepekan).",
+                                "Wanita Berpakaian Telanjang: Munculnya wanita 'Kasiyat Ariyat' (berpakaian tapi telanjang)."
+                            ],
+                            quotes: [
+                                { arabic: "بُعِثْتُ أَنَا وَالسَّاعَةَ كَهَاتَيْنِ", text: "Aku diutus bersama Kiamat seperti dua jari ini (jari telunjuk dan tengah).", source: "HR. Bukhari" },
+                                { arabic: "إِذَا وُسِّدَ الْأَمْرُ إِلَى غَيْرِ أَهْلِهِ فَانْتَظِرِ السَّاعَةَ", text: "Jika urusan diserahkan kepada yang bukan ahlinya, maka tunggulah kiamat.", source: "HR. Bukhari" },
+                                { arabic: "يَتَطَاوَلُونَ فِي الْبُنْيَانِ", text: "Mereka (para penggembala) berlomba-lomba meninggikan bangunan.", source: "Hadis Jibril" },
+                                { arabic: "وَيَنْطِقُ فِيهَا الرُّوَيْبِضَةُ", text: "Dan pada masa itu Ruwaibidhah (orang bodoh/hina yang mengurusi urusan umum) akan berbicara.", source: "Hadis" },
+                                { arabic: "لَا تَقُومُ السَّاعَةُ حَتَّى يُقْبَضَ الْعِلْمُ وَتَكْثُرَ الزَّلَازِلُ وَيَتَقَارَبَ الزَّمَانُ", text: "Tidak akan terjadi kiamat sampai ilmu diangkat, banyak gempa, dan zaman saling berdekatan (terasa cepat).", source: "HR. Bukhari" }
+                            ],
+                            enrichment: [
+                                { title: "Diagnosa Sosial", desc: "Tanda-tanda kiamat kecil yang dibahas Al-Qurtubi berfungsi sebagai alat diagnosis sosial untuk mengenali kerusakan zaman. Fenomena 'pemimpin bodoh' dan 'masjid megah tapi kosong' adalah kritik sosial yang relevan sepanjang masa." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "5. Al-Masih Dajjal",
+                        subtitle: "Fitnah Terbesar Akhir Zaman",
+                        icon: "ph-eye-closed",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Status: Dajjal adalah fitnah terbesar yang pernah ada sejak penciptaan Nabi Adam hingga Hari Kiamat.",
+                                "Ciri Fisik: Seorang pemuda, buta sebelah kanan (seperti anggur menonjol), tertulis 'Kafir' (K-F-R) di dahinya yang bisa dibaca setiap mukmin.",
+                                "Kemampuan Sihir: Membawa surga (yang hakikatnya neraka) dan neraka (yang hakikatnya surga), menurunkan hujan, menumbuhkan tanaman.",
+                                "Pengikut: Diikuti oleh 70.000 orang Yahudi dari Isfahan memakai jubah (Thayalisa) dan kaum wanita.",
+                                "Durasi di Bumi: Tinggal selama 40 hari. Hari pertama seperti setahun, hari kedua seperti sebulan, hari ketiga seperti sepekan, hari-hari sisa seperti hari biasa.",
+                                "Lokasi Kemunculan: Muncul dari arah Timur (Khurasan/Isfahan).",
+                                "Larangan Tempat: Dajjal tidak bisa memasuki kota Mekah dan Madinah yang dijaga malaikat.",
+                                "Akhir Hayat: Dajjal akan melarikan diri saat melihat Nabi Isa AS, dan dibunuh di Gerbang Ludd (Palestina).",
+                                "Perlindungan: Menghafal 10 ayat awal/akhir Surah Al-Kahfi dan berlindung kepada Allah dari fitnahnya."
+                            ],
+                            quotes: [
+                                { arabic: "مَكْتُوبٌ بَيْنَ عَيْنَيْهِ ك ف ر", text: "Tertulis di antara kedua matanya: Ka-Fa-Ra (Kafir).", source: "Hadis" },
+                                { arabic: "مَا بَيْنَ خَلْقِ آدَمَ إِلَى قِيَامِ السَّاعَةِ خَلْقٌ أَكْبَرُ مِنَ الدَّجَّالِ", text: "Tidak ada ciptaan (perkara) sejak Adam hingga Kiamat yang lebih besar dari Dajjal.", source: "HR. Muslim" },
+                                { arabic: "بَادِرُوا بِالْأَعْمَالِ سِتًّا: الدَّجَّالَ...", text: "Bersegeralah beramal sebelum datang enam perkara: Dajjal...", source: "HR. Muslim" }
+                            ],
+                            enrichment: [
+                                { title: "Simbolisme Dajjal", desc: "Mata buta sebelah Dajjal menyimbolkan pandangan materialistis yang pincang; ia hanya melihat dunia materi dan buta terhadap kebenaran spiritual. Surga/Neraka palsunya adalah tipuan duniawi." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "6. Turunnya Isa AS",
+                        subtitle: "Membunuh Dajjal & Keadilan",
+                        icon: "ph-cross",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Kedatangan: Nabi Isa bin Maryam AS akan turun di Menara Putih sebelah timur Damaskus, kedua tangannya di atas sayap dua malaikat.",
+                                "Misi Utama: Mencari dan membunuh Dajjal di Gerbang Ludd (Palestina).",
+                                "Penegakan Syariat: Mematahkan salib, membunuh babi, dan menghapus jizyah (karena tidak ada agama selain Islam saat itu).",
+                                "Status Kenabian: Beliau turun bukan dengan syariat baru, melainkan sebagai Hakim yang Adil (Hakam 'Adlan) mengikuti syariat Nabi Muhammad SAW.",
+                                "Keadilan & Kemakmuran: Pada masanya, harta melimpah ruah hingga tidak ada yang mau menerima sedekah, dan kedamaian merata (serigala gembala domba).",
+                                "Ibadah: Beliau akan shalat di belakang Imam Mahdi (pemimpin umat Islam saat itu).",
+                                "Wafat: Setelah tugasnya selesai, Nabi Isa AS akan wafat dan dishalatkan oleh kaum Muslimin."
+                            ],
+                            quotes: [
+                                { arabic: "يَنْزِلُ عِيسَى ابْنُ مَرْيَمَ حَكَمًا عَدْلًا", text: "Isa bin Maryam akan turun sebagai hakim yang adil.", source: "Hadis" },
+                                { arabic: "فَيَكْسِرُ الصَّلِيبَ وَيَقْتُلُ الْخِنْزِيرَ وَيَضَعُ الْجِزْيَةَ", text: "Maka ia akan mematahkan salib, membunuh babi, dan menghapus jizyah.", source: "Hadis" },
+                                { arabic: "وَإِنَّهُ لَعِلْمٌ لِّلسَّاعَةِ", text: "Dan sesungguhnya Isa itu benar-benar memberikan pengetahuan tentang hari kiamat.", source: "QS. Az-Zukhruf: 61" }
+                            ],
+                            enrichment: [
+                                { title: "Kontinuitas Risalah", desc: "Turunnya Nabi Isa AS menegaskan kontinuitas risalah tauhid. Beliau membenarkan Islam dan meluruskan penyimpangan yang terjadi pada ajaran sebelumnya." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "7. Ya'juj Ma'juj",
+                        subtitle: "Bangsa Perusak & Kebinasaan",
+                        icon: "ph-users-three",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Identitas: Bangsa perusak dari keturunan Adam yang terkurung oleh tembok Zulkarnain.",
+                                "Kemunculan: Keluar setelah Dajjal terbunuh, jumlahnya sangat masif 'seperti air bah'.",
+                                "Kerusakan: Mereka meminum habis air Danau Tiberias hingga kering.",
+                                "Pengepungan: Nabi Isa AS dan kaum mukmin terkepung di Bukit Tursina, berdoa kepada Allah.",
+                                "Kebinasaan: Allah mengirim ulat (Naghaf) pada leher mereka, sehingga mereka mati serentak seperti matinya satu jiwa.",
+                                "Pasca Bencana: Bumi menjadi bau busuk oleh bangkai mereka. Allah mengirim burung-burung besar untuk membuang bangkai mereka.",
+                                "Pembersihan: Hujan lebat turun membersihkan bumi hingga bersih seperti cermin.",
+                                "Masa Damai: Setelah itu, keberkahan bumi kembali, buah-buahan membesar, dan susu melimpah."
+                            ],
+                            quotes: [
+                                { arabic: "فَيُرْسِلُ اللَّهُ عَلَيْهِمُ النَّغَفَ فِي رِقَابِهِمْ", text: "Maka Allah mengirim ulat (naghaf) pada leher mereka, lalu mereka mati secara serentak.", source: "Hadis" },
+                                { arabic: "وَيَشْرَبُونَ مِيَاهَ الْأَرْضِ حَتَّى يَمُرُّوا بِنَهْرِ طَبَرِيَّةَ", text: "Mereka meminum air bumi hingga mereka melewati danau Tiberias dan meminum habis airnya.", source: "Hadis" },
+                                { arabic: "حَتَّى إِذَا فُتِحَتْ يَأْجُوجُ وَمَأْجُوجُ وَهُم مِّن كُلِّ حَدَبٍ يَنسِلُونَ", text: "Hingga apabila dibukakan (tembok) Ya'juj dan Ma'juj, dan mereka turun dengan cepat dari seluruh tempat yang tinggi.", source: "QS. Al-Anbiya: 96" }
+                            ],
+                            enrichment: [
+                                { title: "Kekuatan vs Kelemahan", desc: "Kisah Ya'juj Ma'juj menunjukkan Kuasa Allah. Bangsa yang sangat kuat dan banyak jumlahnya bisa dibinasakan dengan mudah oleh makhluk yang sangat kecil dan lemah (ulat/naghaf)." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "8. Matahari Barat",
+                        subtitle: "Tertutupnya Pintu Taubat",
+                        icon: "ph-sun",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Peristiwa Kosmik: Matahari terbit dari tempat terbenamnya (Barat). Ini adalah tanda besar yang mengubah hukum alam.",
+                                "Penutupan Taubat: Pada saat peristiwa ini terjadi, pintu taubat tertutup total.",
+                                "Status Iman: Iman seseorang tidak lagi bermanfaat jika ia belum beriman sebelumnya, atau belum mengusahakan kebaikan dalam imannya.",
+                                "Dabbah: Keluarnya Binatang Melata (Dabbah) dari bumi yang dapat berbicara kepada manusia.",
+                                "Tugas Dabbah: Memberi tanda (cap) pada wajah manusia. Wajah mukmin menjadi bercahaya, wajah kafir menjadi hitam.",
+                                "Pemisahan Jelas: Manusia terbagi jelas menjadi dua golongan (mukmin dan kafir) tanpa keraguan.",
+                                "Kaitan: Terbitnya matahari dari barat dan keluarnya Dabbah adalah dua tanda yang beriringan atau sangat berdekatan waktunya."
+                            ],
+                            quotes: [
+                                { arabic: "لا تَنْفَعُ نَفْسًا إِيمَانُهَا لَمْ تَكُنْ آمَنَتْ مِنْ قَبْلُ", text: "Tidaklah bermanfaat lagi iman seseorang bagi dirinya sendiri yang belum beriman sebelum itu.", source: "QS. Al-An'am: 158" },
+                                { arabic: "لَا تَقُومُ السَّاعَةُ حَتَّى تَطْلُعَ الشَّمْسُ مِنْ مَغْرِبِهَا", text: "Tidak akan terjadi kiamat hingga matahari terbit dari barat.", source: "HR. Bukhari Muslim" },
+                                { arabic: "تَخْرُجُ الدَّابَّةُ وَمَعَهَا عَصَا مُوسَى وَخَاتَمُ سُلَيْمَانَ", text: "Dabbah keluar membawa tongkat Musa dan cincin Sulaiman.", source: "Hadis" }
+                            ],
+                            enrichment: [
+                                { title: "Batas Akhir Ujian", desc: "Peristiwa ini menandai berakhirnya fase ujian (taklif) di dunia. Ketika hukum alam fundamental berubah dan tanda kebesaran Allah terlihat nyata, pilihan iman tidak lagi valid karena sudah menjadi fakta yang tak terelakkan." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "9. Tiupan Sangkakala",
+                        subtitle: "Kematian Semesta & Kebangkitan",
+                        icon: "ph-speaker-high",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Definisi: Sangkakala (Ash-Shur) adalah tanduk besar yang ditiup oleh Malaikat Israfil.",
+                                "Jumlah Tiupan: Terdapat perbedaan pendapat (2 atau 3). Al-Qurtubi (mengikuti gurunya) condong pada 2 tiupan utama: Tiupan Kematian (Sha'iq) dan Tiupan Kebangkitan (Ba'ts).",
+                                "Tiupan Pertama (Sha'iq): Suara dahsyat yang menyebabkan matinya seluruh makhluk di langit dan bumi, kecuali yang dikehendaki Allah.",
+                                "Jarak Waktu: Jarak antara dua tiupan adalah 'empat puluh' (hari/bulan/tahun).",
+                                "Hujan Kehidupan: Allah menurunkan hujan seperti sperma yang menumbuhkan jasad manusia dari tulang ekor.",
+                                "Tiupan Kedua (Ba'ts): Tiupan kebangkitan di mana ruh dikembalikan ke jasad masing-masing dan manusia bangkit menghadap Tuhan.",
+                                "Kondisi Israfil: Malaikat Israfil sudah siap dengan sangkakala di mulutnya, menunggu perintah Allah sejak diciptakan."
+                            ],
+                            quotes: [
+                                { arabic: "وَنُفِخَ فِي الصُّورِ فَصَعِقَ مَن فِي السَّمَاوَاتِ وَمَن فِي الْأَرْضِ", text: "Dan ditiuplah sangkakala, maka matilah siapa yang di langit dan di bumi kecuali siapa yang dikehendaki Allah.", source: "QS. Az-Zumar: 68" },
+                                { arabic: "بَيْنَ النَّفْخَتَيْنِ أَرْبَعُونَ", text: "Antara dua tiupan itu ada jarak empat puluh.", source: "Hadis (HR. Bukhari)" },
+                                { arabic: "كَيْفَ أَنْعَمُ وَصَاحِبُ الْقَرْنِ قَدْ الْتَقَمَ الْقَرْنَ", text: "Bagaimana aku bisa bersenang-senang sementara pemilik sangkakala telah memasukkan sangkakala ke mulutnya?", source: "Hadis" }
+                            ],
+                            enrichment: [
+                                { title: "Reset Semesta", desc: "Tiupan sangkakala adalah momen 'reset' total alam semesta. Kehancuran total sebelum dimulainya penciptaan ulang untuk fase keabadian." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "10. Kebangkitan",
+                        subtitle: "Ba'ts & Kondisi Mahsyar",
+                        icon: "ph-plant",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Asal Kebangkitan: Manusia dibangkitkan dari Tulang Ekor (Ajbu adz-Dzanab) yang tidak hancur dimakan tanah.",
+                                "Kondisi Fisik: Manusia digiring ke Padang Mahsyar dalam keadaan tidak beralas kaki (hufatan), telanjang (uratan), dan belum dikhitan (ghurlan).",
+                                "Padang Mahsyar: Tanah yang putih datar, bersih, tidak ada tanda-tanda tempat tinggal (landmark) bagi siapapun.",
+                                "Matahari Mahsyar: Matahari didekatkan hingga berjarak satu mil di atas kepala.",
+                                "Keringat: Manusia tenggelam dalam keringat mereka sendiri sesuai kadar dosa (ada yang sampai mata kaki, lutut, pinggang, atau mulut).",
+                                "Naungan Arsy: 7 Golongan yang mendapat naungan Allah (Pemimpin adil, pemuda taat, orang yang hatinya terpaut masjid, dll).",
+                                "Ketakutan Dahsyat: Ibu melupakan anak yang disusuinya, orang lari dari saudara dan orang tuanya karena dahsyatnya hari itu.",
+                                "Cara Digiring: Ada yang berkendaraan (bertakwa), berjalan kaki, dan diseret di atas wajah mereka (kafir)."
+                            ],
+                            quotes: [
+                                { arabic: "يُحْشَرُ النَّاسُ يَوْمَ الْقِيَامَةِ حُفَاةً عُرَاةً غُرْلًا", text: "Manusia akan digiring pada hari kiamat dalam keadaan tidak beralas kaki, telanjang, dan belum dikhitan.", source: "HR. Bukhari Muslim" },
+                                { arabic: "تَدْنُو الشَّمْسُ يَوْمَ الْقِيَامَةِ مِنَ الْخَلْقِ حَتَّى تَكُونَ مِنْهُمْ كَمِقْدَارِ مِيلٍ", text: "Matahari akan didekatkan kepada makhluk pada hari kiamat hingga jaraknya satu mil.", source: "Hadis" },
+                                { arabic: "كُلُّ ابْنِ آدَمَ يَأْكُلُهُ التُّرَابُ إِلَّا عَجْبَ الذَّنَبِ", text: "Setiap bagian tubuh anak Adam akan dimakan tanah kecuali tulang ekor.", source: "Hadis" },
+                                { arabic: "فَإِذَا هُم مِّنَ الْأَجْدَاثِ إِلَى رَبِّهِمْ يَنسِلُونَ", text: "Maka tiba-tiba mereka keluar dari kuburnya dengan cepat menuju Tuhan mereka.", source: "QS. Yasin: 51" }
+                            ],
+                            enrichment: [
+                                { title: "Kesetaraan Absolut", desc: "Kondisi telanjang dan tanpa alas kaki di Mahsyar menyimbolkan hilangnya semua atribut status sosial duniawi. Raja dan budak berdiri setara di hadapan Pengadilan Tuhan tanpa perlindungan kecuali amal saleh." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "11. Syafaat Agung",
+                        subtitle: "Intervensi Nabi SAW",
+                        icon: "ph-hand-heart",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Pencarian Syafaat: Manusia mengalami kesusahan dahsyat di Mahsyar dan mencari perantara untuk memulai hisab.",
+                                "Penolakan Para Nabi: Mereka mendatangi Adam, Nuh, Ibrahim, Musa, dan Isa AS. Semuanya menolak dengan alasan 'Nafsi, nafsi' (Diriku sendiri urusanku) dan menyebutkan uzur/dosa masing-masing.",
+                                "Peran Nabi Muhammad SAW: Nabi Isa AS menunjuk manusia kepada Nabi Muhammad SAW.",
+                                "Sujud di Bawah Arsy: Nabi Muhammad SAW bersujud di bawah Arsy dan memuji Allah dengan pujian yang diajarkan saat itu.",
+                                "Syafa'at Al-Uzma: Allah berfirman, 'Angkat kepalamu, mintalah niscaya diberi, berilah syafaat niscaya diterima'. Syafaat ini untuk memulai pengadilan bagi seluruh makhluk.",
+                                "Maqam Mahmud: Inilah 'Kedudukan Terpuji' yang dijanjikan Allah kepada beliau.",
+                                "Jenis Syafaat Lain: Syafaat untuk masuk surga tanpa hisab, syafaat untuk pelaku dosa besar agar keluar dari neraka, syafaat mengangkat derajat di surga.",
+                                "Syarat Syafaat: Izin dari Allah dan Ridha Allah terhadap orang yang diberi syafaat (Ahli Tauhid)."
+                            ],
+                            quotes: [
+                                { arabic: "أَنَا سَيِّدُ وَلَدِ آدَمَ يَوْمَ الْقِيَامَةِ", text: "Aku adalah penghulu anak Adam pada hari kiamat.", source: "HR. Muslim" },
+                                { arabic: "يَا مُحَمَّدُ ارْفَعْ رَأْسَكَ سَلْ تُعْطَهْ وَاشْفَعْ تُشَفَّعْ", text: "Wahai Muhammad, angkat kepalamu, mintalah niscaya kau diberi, dan berilah syafaat niscaya syafaatmu diterima.", source: "Hadis Syafaat" },
+                                { arabic: "عَسَى أَن يَبْعَثَكَ رَبُّكَ مَقَامًا مَّحْمُودًا", text: "Mudah-mudahan Tuhanmu mengangkat kamu ke tempat yang terpuji.", source: "QS. Al-Isra: 79" }
+                            ],
+                            enrichment: [
+                                { title: "Sentralitas Nabi SAW", desc: "Syafaat Agung menegaskan posisi sentral Rasulullah SAW sebagai pemimpin seluruh umat manusia di akhirat dan wujud kasih sayang Allah melalui kekasih-Nya." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "12. Hisab (Audit)",
+                        subtitle: "Perhitungan Amal",
+                        icon: "ph-calculator",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Definisi Hisab: Proses perhitungan dan penampakan amal perbuatan manusia secara detail.",
+                                "Metode Hisab: Ada Hisab Yasir (pemeriksaan mudah/hanya diperlihatkan) dan Hisab Munaqasyah (audit ketat/debat).",
+                                "Ancaman Munaqasyah: 'Barangsiapa yang didebat dalam hisabnya, maka ia pasti diazab.'",
+                                "Pertanyaan Wajib: Tidak bergeser kaki hamba hingga ditanya 4 hal: Umur, Masa Muda, Harta (dari mana & ke mana), dan Ilmu.",
+                                "Prioritas Hisab: Amalan pertama yang dihisab (Hak Allah) adalah Shalat. Perkara pertama yang diputuskan (Hak Adami) adalah Darah (pembunuhan).",
+                                "Saksi Anggota Tubuh: Mulut dikunci, tangan berbicara, dan kaki bersaksi atas apa yang diperbuat.",
+                                "Qishash Akhirat: Kezaliman antar manusia diselesaikan dengan transfer pahala kebaikan. Jika pahala habis, dosa korban ditimpakan ke pelaku.",
+                                "Muflis (Bangkrut): Orang yang membawa pahala shalat/puasa tapi habis untuk membayar hutang kezaliman (mencela, memukul, memakan harta orang).",
+                                "Privasi Mukmin: Allah menutupi aib mukmin yang bertobat saat hisab berlangsung (Kanaf)."
+                            ],
+                            quotes: [
+                                { arabic: "مَنْ نُوقِشَ الْحِسَابَ عُذِّبَ", text: "Barangsiapa yang didebat (diperiksa dengan teliti) hisabnya, maka ia diazab.", source: "HR. Bukhari" },
+                                { arabic: "أَوَّلُ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ الصَّلَاةُ", text: "Amalan yang pertama kali dihisab dari seorang hamba pada hari kiamat adalah shalat.", source: "Hadis" },
+                                { arabic: "أَتَدْرُونَ مَا الْمُفْلِسُ؟", text: "Tahukah kalian siapa orang yang bangkrut itu?", source: "Hadis (Tentang Muflis)" },
+                                { arabic: "لَا تَزُولُ قَدَمَا عَبْدٍ يَوْمَ الْقِيَامَةِ حَتَّى يُسْأَلَ عَنْ أَرْبَعٍ", text: "Tidak akan bergeser kedua kaki seorang hamba pada hari kiamat hingga ia ditanya tentang empat perkara.", source: "Hadis" },
+                                { arabic: "أَوَّلُ مَا يُقْضَى بَيْنَ النَّاسِ فِي الدِّمَاءِ", text: "Perkara yang pertama kali diputuskan di antara manusia adalah darah (pembunuhan).", source: "Hadis" }
+                            ],
+                            enrichment: [
+                                { title: "Definisi Bangkrut", desc: "Konsep Muflis mengajarkan bahwa kesalehan ritual (ibadah vertikal) bisa menjadi sia-sia jika tidak dibarengi dengan kesalehan sosial (akhlak). Kezaliman terhadap sesama adalah penguras pahala terbesar." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "13. Catatan Amal",
+                        subtitle: "Ashabul Yamin & Syimal",
+                        icon: "ph-book-open-text",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Penerimaan Kitab: Setelah hisab, catatan amal (Kitab) akan berterbangan mencari pemiliknya.",
+                                "Ashabul Yamin: Orang mukmin menerima catatan amal dari sebelah kanan. Mereka akan gembira dan berkata 'Bacalah kitabku ini'.",
+                                "Ashabus Syimal: Orang kafir/munafik menerima catatan amal dari sebelah kiri atau dari balik punggung. Mereka berteriak celaka.",
+                                "Isi Kitab: Mencatat segala sesuatu tanpa melewatkan yang kecil maupun yang besar (Black Box kehidupan).",
+                                "Kondisi Fisik: Wajah orang yang menerima dari kanan menjadi putih berseri, yang dari kiri menjadi hitam legam.",
+                                "Belenggu: Tangan orang kafir mungkin dibelenggu ke lehernya saat menerima kitab.",
+                                "Transparansi: Tidak ada rahasia yang bisa disembunyikan. Semua terekam dalam kitab yang nyata."
+                            ],
+                            quotes: [
+                                { arabic: "فَأَمَّا مَنْ أُوتِيَ كِتَابَهُ بِيَمِينِهِ فَسَوْفَ يُحَسَبُ حِسَابًا يَسِيرًا", text: "Adapun orang yang diberikan kitabnya dari sebelah kanannya, maka dia akan diperiksa dengan pemeriksaan yang mudah.", source: "QS. Al-Insyiqaq: 7-8" },
+                                { arabic: "وَأَمَّا مَنْ أُوتِيَ كِتَابَهُ وَرَاءَ ظَهْرِهِ", text: "Adapun orang yang diberikan kitabnya dari belakang punggungnya...", source: "QS. Al-Insyiqaq: 10" },
+                                { arabic: "مَالِ هَذَا الْكِتَابِ لَا يُغَادِرُ صَغِيرَةً وَلَا كَبِيرَةً إِلَّا أَحْصَاهَا", text: "Kitab apakah ini yang tidak meninggalkan yang kecil dan tidak (pula) yang besar, melainkan ia mencatat semuanya.", source: "QS. Al-Kahfi: 49" }
+                            ],
+                            enrichment: [
+                                { title: "Akuntabilitas Total", desc: "Penerimaan kitab adalah momen transparansi total. Menerima dari 'balik punggung' menyimbolkan orang yang membuang kebenaran ke belakang punggungnya saat di dunia." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "14. Mizan (Timbangan)",
+                        subtitle: "Menimbang Bobot Kebaikan",
+                        icon: "ph-scales",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Definisi Mizan: Timbangan hakiki yang memiliki dua daun timbangan (kiffatain) dan lisan (penunjuk).",
+                                "Objek Timbangan: Ulama berbeda pendapat tentang apa yang ditimbang: (1) Amal itu sendiri (dijadikan benda), (2) Jasad pelaku amal, atau (3) Lembaran catatan amal.",
+                                "Kesimpulan: Kemungkinan ketiganya ditimbang untuk menunjukkan keadilan Allah.",
+                                "Fisik Pelaku: Orang gemuk yang kafir di dunia tidak akan seberat sayap nyamuk di Mizan. Betis kecil Ibnu Mas'ud lebih berat dari Gunung Uhud.",
+                                "Hadis Bithaqah: Kisah kartu bertuliskan 'La ilaha illallah' yang lebih berat daripada 99 gulungan catatan dosa sejauh mata memandang.",
+                                "Pemberat Timbangan: Amalan yang paling berat di Mizan adalah Akhlak Mulia (Husnul Khuluq).",
+                                "Kalimat Berat: 'Subhanallahi wa bihamdihi, Subhanallahil adzim' adalah kalimat ringan di lisan tapi berat di Mizan.",
+                                "Fungsi Mizan: Menunjukkan kadar/nilai kualitas amal, bukan sekadar kuantitasnya."
+                            ],
+                            quotes: [
+                                { arabic: "وَنَضَعُ الْمَوَازِينَ الْقِسْطَ لِيَوْمِ الْقِيَامَةِ", text: "Dan Kami akan memasang timbangan yang tepat pada hari kiamat.", source: "QS. Al-Anbiya: 47" },
+                                { arabic: "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ ثَقِيلَتَانِ فِي الْمِيزَانِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", text: "Dua kalimat yang ringan di lisan, berat di timbangan: Subhanallahi wa bihamdihi, Subhanallahil adzim.", source: "HR. Bukhari" },
+                                { arabic: "أَثْقَلُ شَيْءٍ فِي مِيزَانِ الْمُؤْمِنِ يَوْمَ الْقِيَامَةِ حُسْنُ الْخُلُقِ", text: "Sesuatu yang paling berat dalam timbangan seorang mukmin di hari kiamat adalah akhlak yang baik.", source: "HR. Tirmidzi" },
+                                { arabic: "فَتُوضَعُ السِّجِلَّاتُ فِي كِفَّةٍ وَالْبِطَاقَةُ فِي كِفَّةٍ", text: "Maka diletakkanlah catatan-catatan amal di satu daun timbangan dan kartu (tauhid) di daun timbangan lainnya.", source: "Hadis Bithaqah" }
+                            ],
+                            enrichment: [
+                                { title: "Kualitas vs Kuantitas", desc: "Mizan mengajarkan bahwa nilai manusia di sisi Allah ditentukan oleh 'bobot' keikhlasan dan kebenaran (ittiba'), bukan sekadar tumpukan jumlah amal. Kartu Tauhid bisa mengalahkan tumpukan dosa karena kualitas keyakinannya." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "15. Telaga (Haudh)",
+                        subtitle: "Minuman Nabi",
+                        icon: "ph-drop",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Eksistensi: Setiap Nabi memiliki telaga, namun Telaga Nabi Muhammad SAW adalah yang paling besar dan paling ramai.",
+                                "Lokasi: Berada di Padang Mahsyar, sebelum jembatan Shirat.",
+                                "Deskripsi Air: Airnya lebih putih dari susu, lebih manis dari madu, dan aromanya lebih wangi dari minyak kesturi.",
+                                "Gelas: Gelas-gelasnya sebanyak bintang di langit.",
+                                "Khasiat: Barangsiapa meminumnya satu teguk, ia tidak akan haus selama-lamanya.",
+                                "Pengusiran: Ada sekelompok umat yang diusir malaikat dari telaga. Nabi memanggil 'Umatku, umatku!'.",
+                                "Sebab Pengusiran: Malaikat menjawab, 'Engkau tidak tahu apa yang mereka ada-adakan (bid'ah/mengubah agama) sepeninggalmu'.",
+                                "Murtad: Mereka yang murtad atau mengganti ajaran agama akan terhalang dari telaga.",
+                                "Sumber Air: Mengalir dari Sungai Al-Kautsar di dalam Surga."
+                            ],
+                            quotes: [
+                                { arabic: "حَوْضِي مَسِيرَةُ شَهْرٍ، مَاؤُهُ أَبْيَضُ مِنَ اللَّبَنِ، وَرِيحُهُ أَطْيَبُ مِنَ الْمِسْكِ", text: "Telagaku luasnya perjalanan sebulan, airnya lebih putih dari susu, dan baunya lebih wangi dari misk.", source: "HR. Bukhari" },
+                                { arabic: "مَنْ شَرِبَ مِنْهُ لَمْ يَظْمَأْ أَبَدًا", text: "Barangsiapa minum darinya, ia tidak akan haus selamanya.", source: "HR. Bukhari" },
+                                { arabic: "إِنَّكَ لَا تَدْرِي مَا أَحْدَثُوا بَعْدَكَ", text: "Sesungguhnya engkau tidak tahu apa yang mereka ada-adakan (perkara baru) sepeninggalmu.", source: "Hadis (Tentang Pengusiran)" }
+                            ],
+                            enrichment: [
+                                { title: "Filter Umat", desc: "Telaga berfungsi sebagai filter pertama. Hanya pengikut setia Sunnah Rasulullah yang berhak meminumnya. Peringatan keras bagi pelaku bid'ah dan penyimpangan agama." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "16. Shirat (Jembatan)",
+                        subtitle: "Menyeberang di Atas Neraka",
+                        icon: "ph-bridge",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Definisi: Jembatan yang terbentang di atas punggung Neraka Jahanam yang harus dilewati semua manusia.",
+                                "Fisik Shirat: Lebih halus dari rambut dan lebih tajam dari pedang (adaqqu min asy-sya'r wa ahaddu min as-sayf).",
+                                "Akidah Qurtubi: Shirat adalah jembatan fisik hakiki, bukan metafora (bantahan terhadap Mu'tazilah).",
+                                "Kondisi Penyeberangan: Gelap gulita, hanya iman dan amal yang menjadi cahaya penunjuk jalan.",
+                                "Kecepatan: Bervariasi sesuai amal; ada yang secepat kilat, angin, burung, kuda pacu, berlari, berjalan, hingga merangkak.",
+                                "Hambatan: Di sisi jembatan terdapat besi pengait (Kalalib) seperti duri as-Sa'dan yang menyambar orang sesuai dosa mereka.",
+                                "Doa Para Nabi: Para Nabi berdiri di pinggir Shirat berdoa 'Allahumma Sallim, Sallim' (Ya Allah selamatkan, selamatkan).",
+                                "Nasib: Ada yang selamat (najin), ada yang lecet-lecet tapi selamat (makhdus), ada yang terjungkal ke dalam neraka (makdus).",
+                                "Qantharah: Jembatan kecil setelah Shirat (sebelum masuk surga) untuk Qishash (menyelesaikan dendam/kezaliman) antar ahli surga agar hati mereka bersih."
+                            ],
+                            quotes: [
+                                { arabic: "أَدَقُّ مِنَ الشَّعْرِ وَأَحَدُّ مِنَ السَّيْفِ", text: "(Shirat itu) lebih halus dari rambut dan lebih tajam dari pedang.", source: "Atsar Abu Sa'id al-Khudri" },
+                                { arabic: "اللَّهُمَّ سَلِّمْ سَلِّمْ", text: "Ya Allah, selamatkanlah, selamatkanlah.", source: "Doa Para Nabi di Shirat" },
+                                { arabic: "فَنَاجٍ مُسَلَّمٌ، وَمَخْدُوشٌ مُرْسَلٌ، وَمَكْدُوسٌ فِي نَارِ جَهَنَّمَ", text: "Maka ada yang selamat sentosa, ada yang lecet/tercabik tapi dilepaskan, dan ada yang ditumpahkan ke dalam neraka Jahanam.", source: "HR. Muslim" }
+                            ],
+                            enrichment: [
+                                { title: "Jembatan Kehidupan", desc: "Shirat di akhirat adalah manifestasi dari 'Shirothol Mustaqim' (Jalan Lurus) di dunia. Seberapa teguh kita meniti syariat di dunia, secepat itulah kita meniti Shirat di akhirat." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "17. Hakikat Neraka",
+                        subtitle: "Azab & Penyesalan",
+                        icon: "ph-fire",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Nama & Tingkatan: Neraka memiliki 7 pintu/tingkatan (Jahanam, Lazha, Huthamah, Sa'ir, Saqar, Jahim, Hawiyah).",
+                                "Kedalaman: Jika batu dilempar ke neraka, butuh 70 tahun untuk sampai ke dasarnya.",
+                                "Bahan Bakar: Manusia dan Batu (berhala/belerang).",
+                                "Makanan: Pohon Zaqqum (buah seperti kepala setan), Dhari' (duri), dan Ghislin (darah dan nanah).",
+                                "Minuman: Hamim (air sangat panas yang memotong usus) dan Ghassaq (air sangat dingin yang busuk).",
+                                "Siksa Ringan: Penduduk neraka dengan siksa paling ringan memakai sandal dari api yang membuat otaknya mendidih.",
+                                "Penghuni Terbanyak: Mayoritas penghuni neraka adalah wanita (disebabkan kufur terhadap suami dan banyak melaknat).",
+                                "Regenerasi Kulit: Kulit penghuni neraka diganti baru setiap kali hangus terbakar agar azab terus terasa.",
+                                "Penjaga: Dijaga oleh 19 Malaikat Zabaniah yang kasar dan keras, dipimpin Malaikat Malik.",
+                                "Panas Api: Api dunia hanyalah 1 bagian dari 70 bagian panasnya api neraka."
+                            ],
+                            quotes: [
+                                { arabic: "نَارُكُمْ هَذِهِ جُزْءٌ مِنْ سَبْعِينَ جُزْءًا مِنْ نَارِ جَهَنَّمَ", text: "Api kalian di dunia ini hanyalah satu bagian dari 70 bagian api Jahanam.", source: "HR. Bukhari Muslim" },
+                                { arabic: "أَهْوَنُ أَهْلِ النَّارِ عَذَابًا... يَلْبَسُ نَعْلَيْنِ يَغْلِي مِنْهُمَا دِمَاغُهُ", text: "Penduduk neraka yang paling ringan siksanya... memakai dua sandal (api) yang menyebabkan otaknya mendidih.", source: "HR. Muslim" },
+                                { arabic: "وَرَأَيْتُ أَكْثَرَ أَهْلِهَا النِّسَاءَ... يَكْفُرْنَ الْعَشِيرَ", text: "Dan aku melihat kebanyakan penduduk neraka adalah wanita... (karena) mereka kufur terhadap suami.", source: "HR. Bukhari" },
+                                { arabic: "شَجَرَةَ الزَّقُّومِ... طَعَامُ الْأَثِيمِ", text: "Sesungguhnya pohon zaqqum itu, makanan orang yang banyak berdosa.", source: "QS. Ad-Dukhan: 43-44" },
+                                { arabic: "كُلَّمَا نَضِجَتْ جُلُودُهُم بَدَّلْنَاهُمْ جُلُودًا غَيْرَهَا لِيَذُوقُوا الْعَذَابَ", text: "Setiap kali kulit mereka hangus, Kami ganti kulit mereka dengan kulit yang lain, supaya mereka merasakan azab.", source: "QS. An-Nisa: 56" }
+                            ],
+                            enrichment: [
+                                { title: "Efek Jera (Deterrent)", desc: "Deskripsi grafis tentang neraka bertujuan sebagai 'Shock Therapy' spiritual. Tujuannya bukan sadisme, melainkan menumbuhkan rasa takut (Khauf) yang mencegah manusia berbuat dosa." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "18. Hakikat Surga",
+                        subtitle: "Kenikmatan Abadi",
+                        icon: "ph-house-line",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Pintu Surga: Memiliki 8 Pintu (Ar-Rayyan untuk ahli puasa, Pintu Shalat, Jihad, Sedekah, dll).",
+                                "Tingkatan: Memiliki 100 tingkatan, jarak antartingkat seperti langit dan bumi. Tertinggi adalah Firdaus, atapnya Arsy Allah.",
+                                "Penghuni Terbanyak: Mayoritas penghuni surga adalah Al-Fuqara (Orang Fakir Miskin).",
+                                "Sungai-sungai: Sungai air jernih, susu yang tak berubah rasa, arak yang lezat (tak memabukkan), dan madu murni.",
+                                "Bangunan: Batanya dari emas dan perak, tanahnya minyak wangi (misk), kerikilnya mutiara.",
+                                "Kondisi Fisik: Masuk surga dalam usia muda (33 tahun), tidak pernah tua, tidak sakit, tidak buang air kecil/besar, tidak meludah.",
+                                "Pasangan: Bidadari (Hur 'Ain) yang suci dan istri-istri dunia yang disempurnakan.",
+                                "Kekekalan: Kematian didatangkan dalam wujud domba lalu disembelih. 'Wahai ahli surga, kekal tidak ada mati!'.",
+                                "Pasar Surga: Tempat berkumpul setiap Jumat, di mana kecantikan dan ketampanan mereka bertambah.",
+                                "Warisan: Konsep bahwa mukmin mewarisi jatah tempat di surga yang ditinggalkan orang kafir."
+                            ],
+                            quotes: [
+                                { arabic: "فِيهَا مَا لَا عَيْنٌ رَأَتْ وَلَا أُذُنٌ سَمِعَتْ وَلَا خَطَرَ عَلَى قَلْبِ بَشَرٍ", text: "Di dalamnya ada apa yang tak pernah dilihat mata, tak pernah didengar telinga, dan tak pernah terlintas di hati manusia.", source: "Hadis Qudsi" },
+                                { arabic: "يَا أَهْلَ الْجَنَّةِ خُلُودٌ فَلَا مَوْتَ", text: "Wahai penduduk surga, kekal tidak ada lagi kematian!", source: "HR. Bukhari Muslim" },
+                                { arabic: "اطَّلَعْتُ فِي الْجَنَّةِ فَرَأَيْتُ أَكْثَرَ أَهْلِهَا الْفُقَرَاءَ", text: "Aku melihat ke dalam Surga, maka aku melihat kebanyakan penduduknya adalah orang-orang fakir.", source: "HR. Bukhari" },
+                                { arabic: "أُولَئِكَ هُمُ الْوَارِثُونَ... الَّذِينَ يَرِثُونَ الْفِرْدَوْسَ", text: "Mereka itulah orang-orang yang akan mewarisi... yang akan mewarisi surga Firdaus.", source: "QS. Al-Mu'minun: 10-11" }
+                            ],
+                            enrichment: [
+                                { title: "Pemenuhan Hasrat", desc: "Surga adalah jawaban atas keterbatasan dunia. Semua hasrat manusia yang terhalang di dunia akan dipenuhi secara sempurna dan suci di surga." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "19. Mukmin Pendosa",
+                        subtitle: "Jahanamiyyun & Syafaat",
+                        icon: "ph-arrow-u-up-right",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Status: Orang beriman (Ahli Tauhid) yang melakukan dosa besar dan meninggal tanpa bertaubat, berada di bawah kehendak Allah.",
+                                "Masuk Neraka: Sebagian mereka masuk neraka untuk dibersihkan (dicuci) dari dosa-dosanya.",
+                                "Bekas Sujud: Api neraka membakar tubuh mereka hingga menjadi arang, kecuali bekas sujud karena Allah mengharamkan api memakannya.",
+                                "Keluarnya: Mereka dikeluarkan dari neraka melalui Syafaat Nabi, Malaikat, atau Rahmat Allah semata.",
+                                "Sungai Kehidupan: Setelah keluar dalam keadaan hangus, mereka dicelupkan ke dalam Sungai Kehidupan (Nahr al-Hayat) di pintu surga.",
+                                "Tumbuh Kembali: Tubuh mereka tumbuh kembali seperti biji-bijian yang tumbuh di aliran air bah.",
+                                "Julukan: Mereka dipanggil 'Al-Jahanamiyyun' (Mantan penghuni Jahanam), lalu Allah menghapus nama itu.",
+                                "Orang Terakhir: Orang terakhir yang keluar dari neraka dan masuk surga akan mendapatkan kerajaan seluas 10 kali dunia.",
+                                "Bantahan Khawarij: Konsep ini membantah kaum Khawarij yang meyakini pelaku dosa besar kekal di neraka."
+                            ],
+                            quotes: [
+                                { arabic: "يُخْرَجُونَ مِنَ النَّارِ وقَدْ امْتَحَشُوا فَيُلْقَوْنَ فِي نَهْرِ الْحَيَاةِ", text: "Mereka keluar dari neraka dalam keadaan hangus terbakar, lalu dilemparkan ke sungai kehidupan.", source: "Hadis" },
+                                { arabic: "حَرَّمَ اللَّهُ عَلَى النَّارِ أَنْ تَأْكُلَ أَثَرَ السُّجُودِ", text: "Allah mengharamkan api neraka untuk memakan bekas sujud.", source: "HR. Bukhari Muslim" }
+                            ],
+                            enrichment: [
+                                { title: "Keadilan & Rahmat", desc: "Konsep ini menyeimbangkan Keadilan (hukuman bagi pendosa) dan Rahmat (keselamatan bagi pemilik iman). Neraka bagi mukmin adalah 'Rumah Sakit' rehabilitasi, bukan tempat eksekusi mati." }
+                            ]
+                        }
+                    },
+                    {
+                        category: "Eskatologi (20 Bab)",
+                        title: "20. Ru'yatullah",
+                        subtitle: "Puncak Kenikmatan",
+                        icon: "ph-eye",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Puncak Kenikmatan: Melihat Wajah Allah SWT adalah kenikmatan tertinggi di surga yang membuat penghuninya lupa akan nikmat lainnya.",
+                                "Cara Melihat: Penghuni surga akan melihat Allah dengan mata kepala mereka secara jelas, seperti melihat bulan purnama tanpa berdesak-desakan.",
+                                "Dalil Al-Qur'an: 'Wajah-wajah (orang mukmin) pada hari itu berseri-seri. Kepada Tuhannya mereka melihat.' (QS Al-Qiyamah: 22-23).",
+                                "Tafsir Ziyadah: Kata 'Ziyadah' (Tambahan) dalam QS Yunus: 26 ditafsirkan oleh Rasulullah SAW sebagai melihat Wajah Allah.",
+                                "Bantahan Mu'tazilah: Al-Qurtubi membantah keras kaum Mu'tazilah yang mengingkari ru'yatullah (visibilitas Tuhan) di akhirat.",
+                                "Siksa Terbesar Kafir: Siksa batin terbesar bagi orang kafir adalah terhijab (terhalang) dari melihat Allah (QS Al-Mutaffifin: 15).",
+                                "Ridha Allah: Allah berfirman kepada ahli surga, 'Aku halalkan bagi kalian Ridha-Ku, dan Aku tidak akan murka kepada kalian selamanya'.",
+                                "Penutup: Surga bukan hanya tentang kenikmatan fisik, tapi pertemuan spiritual (Visio Beatifica) dengan Sang Pencipta."
+                            ],
+                            quotes: [
+                                { arabic: "وُجُوهٌ يَوْمَئِذٍ نَاضِرَةٌ إِلَى رَبِّهَا نَاظِرَةٌ", text: "Wajah-wajah (orang mukmin) pada hari itu berseri-seri. Kepada Tuhannya mereka melihat.", source: "QS. Al-Qiyamah: 22-23" },
+                                { arabic: "إِنَّكُمْ سَتَرَوْنَ رَبَّكُمْ كَمَا تَرَوْنَ هَذَا الْقَمَرَ", text: "Sesungguhnya kalian akan melihat Tuhan kalian sebagaimana kalian melihat bulan ini.", source: "HR. Bukhari Muslim" },
+                                { arabic: "لِلَّذِينَ أَحْسَنُوا الْحُسْنَى وَزِيَادَةٌ", text: "Bagi orang-orang yang berbuat baik, ada pahala yang terbaik (surga) dan tambahannya (Melihat Wajah Allah).", source: "QS. Yunus: 26" },
+                                { arabic: "أُحِلُّ عَلَيْكُمْ رِضْوَانِي فَلَا أَسْخَطُ عَلَيْكُمْ بَعْدَهُ أَبَدًا", text: "Aku halalkan ridha-Ku atas kalian dan tak akan murka selamanya.", source: "Hadis Qudsi" }
+                            ],
+                            enrichment: [
+                                { title: "Visio Beatifica", desc: "Tujuan akhir ibadah bukanlah sekadar surga fisik (bidadari/sungai), tetapi pertemuan 'Wajah dengan Wajah' dengan Sang Kekasih Tertinggi. Ini adalah puncak teologi Ahlus Sunnah wal Jama'ah." }
+                            ]
+                        }
+                    },
+
+                    // --- PENUTUP ---
+                    {
+                        category: "Penutup",
+                        title: "Bab V: Penutup",
+                        subtitle: "Kesimpulan & Urgensi",
+                        icon: "ph-flag",
+                        type: "content",
+                        content: {
+                            resume: [
+                                "Peta Jalan: Kitab At-Tadzkirah adalah peta lengkap perjalanan pulang manusia dari dunia menuju keabadian.",
+                                "Alur Kronologis: Maut -> Barzakh -> Kiamat -> Kebangkitan -> Mahsyar -> Hisab/Mizan -> Shirat -> Surga/Neraka.",
+                                "Tujuan Utama: Tadzkirah (Peringatan) untuk mengubah perilaku di dunia, bukan sekadar wawasan intelektual.",
+                                "Manfaat Kajian: Melunakkan hati yang keras (Qaswatul Qalb) dan memutus angan-angan panjang duniawi (Tulul Amal).",
+                                "Persiapan (Isti'dad): Mendorong persiapan bekal takwa sebelum datangnya penyesalan yang tidak berguna.",
+                                "Penguatan Akidah: Mengokohkan iman kepada yang gaib (Sam'iyyat) berdasarkan dalil naqli.",
+                                "Kunci Keselamatan: Taubat Nasuha, Menjaga Shalat, Akhlak Mulia, Tawakkal, dan Husnudzon.",
+                                "Musuh Utama: Cinta Dunia (Hubbud Dunya) adalah pangkal segala kesalahan.",
+                                "Harapan: Rahmat Allah mendahului Murka-Nya. Jangan pernah berputus asa dari rahmat Allah.",
+                                "Doa: Semoga Allah mewafatkan kita dalam Husnul Khatimah dan mengumpulkan kita di Surga Firdaus."
+                            ],
+                            quotes: [
+                                { arabic: "الْكَيِّسُ مَنْ دَانَ نَفْسَهُ وَعَمِلَ لِمَا بَعْدَ الْمَوْتِ", text: "Orang cerdas adalah yang menghisab (mengoreksi) dirinya dan beramal untuk kehidupan setelah mati.", source: "Hadis" },
+                                { arabic: "حُبُّ الدُّنْيَا رَأْسُ كُلِّ خَطِيئَةٍ", text: "Cinta dunia adalah pangkal segala kesalahan.", source: "Hadis/Atsar" },
+                                { arabic: "آخِرُ دَعْوَاهُمْ أَنِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", text: "Dan penutup doa mereka ialah: Alhamdulillahi Rabbil 'Alamin.", source: "QS. Yunus: 10" }
+                            ],
+                            enrichment: [
+                                { title: "Transformasi Diri", desc: "Mempelajari kitab ini harus bermuara pada transformasi diri: dari orientasi duniawi yang fana menuju orientasi ukhrawi yang abadi. Menjadi Visioner Sejati yang memandang jauh melampaui kematian." }
+                            ]
+                        }
+                    },
+                    
+                    // --- KUIS ---
+                    {
+                        category: "Evaluasi",
+                        title: "Evaluasi Akhir",
+                        subtitle: "50 Soal Komprehensif",
+                        icon: "ph-exam",
+                        type: "quiz"
+                    }
+                ],
+
+                // 50 SOAL LENGKAP (TIDAK DIPOTONG)
+                quizQuestions: [
+                    // Bagian 1: Biografi & Pengantar
+                    { q: "Siapakah nama lengkap penulis kitab At-Tadzkirah?", options: ["Imam Al-Ghazali", "Imam Al-Qurtubi (Muhammad bin Ahmad)", "Imam Ibnu Katsir", "Imam An-Nawawi"], correct: 1, hint: "Beliau berasal dari Cordova (Andalusia)." },
+                    { q: "Apa makna judul 'At-Tadzkirah'?", options: ["Hukum-hukum", "Sejarah", "Peringatan", "Berita Gembira"], correct: 2, hint: "Tujuannya untuk mengingatkan orang yang lalai." },
+                    { q: "Dalam akidah, Imam Al-Qurtubi mengikuti mazhab apa?", options: ["Mu'tazilah", "Syi'ah", "Ash'ari (Ahlus Sunnah)", "Khawarij"], correct: 2, hint: "Beliau membantah pandangan rasionalis Mu'tazilah." },
+                    { q: "Peristiwa besar apa yang dialami Al-Qurtubi di masa mudanya?", options: ["Perang Salib", "Jatuhnya Cordova", "Runtuhnya Baghdad", "Pembebasan Al-Aqsa"], correct: 1, hint: "Terjadi di Andalusia tahun 1236 M." },
+                    
+                    // Bagian 2: Kematian
+                    { q: "Apa hukum mengharapkan kematian karena musibah dunia?", options: ["Wajib", "Sunnah", "Makruh/Dilarang", "Mubah"], correct: 2, hint: "Nabi melarangnya kecuali karena takut fitnah agama." },
+                    { q: "Menurut Al-Qurtubi, apa fungsi kematian bagi seorang Muslim?", options: ["Akhir segalanya", "Kafarat (Penebus) dosa", "Azab", "Istirahat total"], correct: 1, hint: "Musibah dan sakit menghapus dosa." },
+                    { q: "Apa tanda fisik Husnul Khatimah yang disebutkan dalam hadis?", options: ["Tersenyum", "Mata terbuka", "Dahi berkeringat", "Badan kaku"], correct: 2, hint: "Bahasa Arabnya: Yarsyahu jabinuhu." },
+                    { q: "Apa yang wajib dilakukan hati seorang hamba saat sakaratul maut?", options: ["Takut berlebihan", "Husnudzon (Prasangka baik) pada Allah", "Menyesali nasib", "Memikirkan harta"], correct: 1, hint: "'Aku sesuai prasangka hamba-Ku pada-Ku'." },
+                    { q: "Bagaimana proses keluarnya ruh orang mukmin digambarkan?", options: ["Seperti duri dicabut dari kain basah", "Seperti air mengalir dari teko", "Seperti batu jatuh", "Seperti api menyambar"], correct: 1, hint: "Sangat mudah dan lembut." },
+                    
+                    // Bagian 3: Barzakh
+                    { q: "Apa nama alam antara kematian dan hari kebangkitan?", options: ["Mahsyar", "Barzakh", "Jannah", "Azali"], correct: 1, hint: "Artinya dinding atau pemisah." },
+                    { q: "Siapa nama malaikat yang menguji manusia di alam kubur?", options: ["Jibril & Mikail", "Malik & Ridwan", "Munkar & Nakir", "Raqib & Atid"], correct: 2, hint: "Digambarkan hitam kebiruan." },
+                    { q: "Apa jawaban orang mukmin saat ditanya 'Siapa Nabimu'?", options: ["Isa", "Musa", "Muhammad SAW", "Ibrahim"], correct: 2, hint: "Nabi terakhir." },
+                    { q: "Ayat mana yang dijadikan dalil kuat adanya Azab Kubur oleh Al-Qurtubi?", options: ["Al-Fatihah: 1", "Yasin: 10", "Ghafir: 46 (Firaun dipapar api)", "Al-Ikhlas"], correct: 2, hint: "Kejadiannya 'pagi dan petang' sebelum kiamat." },
+                    { q: "Apa salah satu penyebab utama azab kubur menurut hadis?", options: ["Tidak shalat duha", "Tidak bersuci dari air kencing", "Makan banyak", "Tidur siang"], correct: 1, hint: "Masalah kebersihan/najis." },
+                    { q: "Apa bentuk nikmat kubur bagi orang shalih?", options: ["Diberi makanan dunia", "Kubur diluaskan 70 hasta & diterangi", "Langsung masuk surga", "Hidup kembali ke dunia"], correct: 1, hint: "Dilapangkan dan diberi cahaya." },
+                    { q: "Dimanakah arwah para Syuhada berada?", options: ["Di kuburan", "Di langit ke-1", "Di dalam tembolok burung hijau di Surga", "Di sumur Zamzam"], correct: 2, hint: "Mereka mendapat rezeki di sisi Allah." },
+                    
+                    // Bagian 4: Tanda Kiamat
+                    { q: "Apa yang dimaksud dengan 'Ruwaibidhah' dalam tanda kiamat?", options: ["Gempa bumi", "Orang bodoh yang mengurusi urusan umum", "Harta melimpah", "Wanita berpakaian tapi telanjang"], correct: 1, hint: "Terkait kerusakan kepemimpinan." },
+                    { q: "Fenomena 'banyak pena' di akhir zaman bermakna...", options: ["Banyak penulis/tulisan tapi sedikit ilmu", "Banyak pohon", "Murahnya alat tulis", "Orang suka menggambar"], correct: 0, hint: "Ledakan literasi tanpa pemahaman." },
+                    
+                    // Bagian 5: Dajjal & Isa
+                    { q: "Fitnah terbesar dalam sejarah manusia sejak Nabi Adam adalah?", options: ["Perang Dunia", "Dajjal", "Wabah Penyakit", "Bencana Alam"], correct: 1, hint: "Bermata satu dan membawa surga neraka palsu." },
+                    { q: "Di mana Dajjal akan dibunuh?", options: ["Mekah", "Madinah", "Gerbang Ludd (Palestina)", "Damaskus"], correct: 2, hint: "Oleh Nabi Isa AS." },
+                    { q: "Apa yang dilakukan Nabi Isa AS terhadap syariat Islam?", options: ["Membawa syariat baru", "Mengikuti syariat Nabi Muhammad SAW", "Menghapus shalat", "Kembali ke Injil"], correct: 1, hint: "Beliau menjadi Hakim yang Adil dalam umat ini." },
+                    
+                    // Bagian 6: Tanda Besar Lain
+                    { q: "Apa tanda kiamat besar yang menandakan tertutupnya pintu taubat?", options: ["Dajjal muncul", "Matahari terbit dari Barat", "Turunnya Isa", "Keluarnya Ya'juj Ma'juj"], correct: 1, hint: "Peristiwa alam yang membalikkan hukum fisika." },
+                    { q: "Binatang melata yang bisa berbicara disebut...", options: ["Buraq", "Dabbah", "Jassasah", "Hud-hud"], correct: 1, hint: "Memberi cap pada wajah manusia." },
+                    { q: "Apa penyebab kebinasaan Ya'juj dan Ma'juj?", options: ["Perang nuklir", "Banjir besar", "Ulat (Naghaf) di leher", "Gempa bumi"], correct: 2, hint: "Makhluk kecil membinasakan yang kuat." },
+                    
+                    // Bagian 7: Sangkakala & Kebangkitan
+                    { q: "Siapakah malaikat peniup Sangkakala (Ash-Shur)?", options: ["Jibril", "Israfil", "Izrail", "Mikail"], correct: 1, hint: "Tugasnya meniup terompet." },
+                    { q: "Dari bagian tubuh manakah manusia akan dibangkitkan kembali?", options: ["Tulang rusuk", "Tulang tengkorak", "Tulang ekor (Ajbu adz-Dzanab)", "Gigi"], correct: 2, hint: "Bagian ini tidak hancur dimakan tanah." },
+                    { q: "Bagaimana kondisi tanah di Padang Mahsyar?", options: ["Berumput hijau", "Seperti bumi sekarang", "Putih datar, belum pernah ditempati dosa", "Penuh api"], correct: 2, hint: "Seperti roti putih yang bersih." },
+                    { q: "Berapa jarak matahari di Padang Mahsyar?", options: ["Sangat jauh", "1 mil", "10 kilometer", "Normal"], correct: 1, hint: "Manusia akan tenggelam dalam keringat." },
+                    
+                    // Bagian 8: Syafaat & Hisab
+                    { q: "Apa yang dimaksud Syafa'at Al-Uzma (Teragung)?", options: ["Masuk surga tanpa hisab", "Keringanan azab", "Permohonan Nabi SAW agar hisab segera dimulai", "Keluarnya orang dari neraka"], correct: 2, hint: "Terjadi saat manusia lelah menunggu di Mahsyar." },
+                    { q: "Amalan apa yang pertama kali dihisab (Hak Allah)?", options: ["Puasa", "Zakat", "Shalat", "Haji"], correct: 2, hint: "Tiang agama." },
+                    { q: "Amalan apa yang pertama kali diadili antar manusia (Hak Adami)?", options: ["Harta", "Darah (Pembunuhan)", "Hutang", "Ghibah"], correct: 1, hint: "Menyangkut nyawa." },
+                    { q: "Orang mukmin menerima catatan amal (Kitab) dari arah mana?", options: ["Kanan", "Kiri", "Belakang", "Atas"], correct: 0, hint: "Ashabul Yamin." },
+                    
+                    // Bagian 9: Mizan & Telaga
+                    { q: "Apa ciri utama 70.000 orang yang masuk surga tanpa hisab?", options: ["Banyak harta", "Sering perang", "Tawakkal sempurna", "Hafal Qur'an"], correct: 2, hint: "Tidak minta ruqyah dan tidak tathayyur." },
+                    { q: "Amalan apa yang paling berat timbangannya di Mizan?", options: ["Banyak bicara", "Akhlak Mulia (Husnul Khuluq)", "Harta", "Puasa sunnah"], correct: 1, hint: "Nabi bersabda demikian." },
+                    { q: "Apa warna air Telaga Nabi (Al-Haudh)?", options: ["Bening seperti kaca", "Lebih putih dari susu", "Merah seperti mawar", "Hijau zamrud"], correct: 1, hint: "Lebih manis dari madu." },
+                    { q: "Siapa yang akan diusir dari Telaga Nabi?", options: ["Orang miskin", "Pelaku Bid'ah (mengubah agama)", "Orang bodoh", "Orang sakit"], correct: 1, hint: "Mereka yang mengganti ajaran setelah Nabi wafat." },
+                    
+                    // Bagian 10: Shirat & Neraka
+                    { q: "Apa definisi Ash-Shirath menurut Al-Qurtubi?", options: ["Jalan kebenaran (metafora)", "Jembatan fisik di atas neraka", "Jembatan ke dunia", "Jalan tol"], correct: 1, hint: "Membantah kaum Mu'tazilah yang menganggapnya majazi." },
+                    { q: "Bagaimana sifat fisik Shirath?", options: ["Lebar dan luas", "Lebih halus dari rambut, tajam dari pedang", "Seperti jembatan kayu", "Tidak terlihat"], correct: 1, hint: "Sangat mengerikan dan sulit dilewati." },
+                    { q: "Apa yang menentukan kecepatan melewati Shirath?", options: ["Kekuatan fisik", "Amal dan Cahaya Iman", "Kendaraan dunia", "Bantuan teman"], correct: 1, hint: "Ada yang secepat kilat, ada yang merangkak." },
+                    { q: "Pohon apa yang menjadi makanan penghuni neraka?", options: ["Kurma", "Zaitun", "Zaqqum", "Tin"], correct: 2, hint: "Buahnya seperti kepala setan." },
+                    { q: "Mayoritas penghuni neraka adalah wanita. Apa alasannya menurut hadis?", options: ["Kurang akal", "Kufur terhadap suami", "Fisik lemah", "Banyak belanja"], correct: 1, hint: "Yakfurnal 'Asyir." },
+                    
+                    // Bagian 11: Surga
+                    { q: "Siapa mayoritas penghuni Surga?", options: ["Orang Kaya", "Pejabat", "Fuqara (Orang Fakir Miskin)", "Pedagang"], correct: 2, hint: "Mereka hisabnya ringan." },
+                    { q: "Apa nama Surga yang tertinggi?", options: ["'Adn", "Firdaus", "Na'im", "Ma'wa"], correct: 1, hint: "Atapnya adalah Arsy Allah." },
+                    { q: "Apa yang terjadi pada Kematian di akhirat nanti?", options: ["Tetap ada", "Disembelih dalam wujud domba", "Masuk surga", "Masuk neraka"], correct: 1, hint: "Menandakan kekekalan (Khulud)." },
+                    { q: "Konsep 'Mewarisi Surga' artinya...", options: ["Mewarisi dari orang tua", "Mukmin mengambil jatah tempat kafir", "Membeli tempat", "Bertukar tempat"], correct: 1, hint: "Setiap orang punya 2 kapling." },
+                    { q: "Apa puncak kenikmatan tertinggi di Surga?", options: ["Bidadari", "Istana Emas", "Ru'yatullah (Melihat Wajah Allah)", "Sungai Madu"], correct: 2, hint: "Nikmat spiritual yang mengalahkan segalanya." },
+                    
+                    // Soal Tambahan (Genap 50)
+                    { q: "Berapa lama Dajjal tinggal di bumi?", options: ["40 Hari", "40 Bulan", "40 Tahun", "40 Minggu"], correct: 0, hint: "Hari pertama seperti setahun, kedua sebulan, ketiga sepekan." },
+                    { q: "Apa itu 'Ghislin'?", options: ["Minuman surga", "Makanan neraka (darah/nanah)", "Nama sungai", "Nama malaikat"], correct: 1, hint: "Makanan penghuni neraka." },
+                    { q: "Berapa kali sangkakala ditiup menurut pendapat yang dipilih Qurtubi?", options: ["1 kali", "2 kali", "3 kali", "4 kali"], correct: 1, hint: "Kematian dan Kebangkitan." },
+                    { q: "Apa itu 'Qantharah'?", options: ["Jembatan kecil setelah Shirat", "Pintu neraka", "Nama surga", "Sungai"], correct: 0, hint: "Tempat qishash (balas dendam) antar mukmin sebelum masuk surga." },
+                    { q: "Apa makna 'Ma'isyatan Dhanka' dalam QS Taha: 124?", options: ["Miskin dunia", "Sakit keras", "Azab Kubur", "Hidup susah"], correct: 2, hint: "Penghidupan yang sempit di Barzakh." }
+                ]
+            }
+        }
+    </script>
+    
+    <!-- Alpine.js (Defer) -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen overflow-hidden flex" x-data="lmsApp()">
+
+    <!-- Header (Mobile) -->
+    <header class="lg:hidden bg-emerald-900 text-white p-4 flex justify-between items-center shadow-md z-50 fixed top-0 w-full h-16">
+        <h1 class="font-bold font-serif text-lg">At-Tadzkirah LMS</h1>
+        <button @click="toggleMobileMenu()"><i class="ph ph-list text-2xl"></i></button>
+    </header>
+
+    <!-- Sidebar / Dropdown Mobile -->
+    <aside 
+        class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-300 transform transition-transform duration-300 flex flex-col shadow-2xl h-full border-r border-slate-800 lg:translate-x-0 overflow-y-auto"
+        :class="mobileMenuOpen ? 'translate-x-0 top-16 h-[calc(100vh-4rem)]' : '-translate-x-full lg:translate-x-0 top-0'"
+    >
+        <!-- Logo Desktop -->
+        <div class="hidden lg:flex p-6 bg-slate-950 border-b border-slate-800 items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-serif font-bold text-xl shadow-lg shadow-emerald-900/50">Q</div>
+            <div>
+                <h1 class="font-bold text-white leading-tight">At-Tadzkirah</h1>
+                <p class="text-[10px] uppercase tracking-widest text-emerald-500 font-bold">Explorer LMS</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll p-4 space-y-6">
+            <!-- Kategori Sidebar -->
+            <template x-for="cat in ['Modul Dasar', 'Eskatologi (20 Bab)', 'Penutup', 'Evaluasi']">
+                <div x-data="{ catModules: modules.filter((m) => m.category === cat) }">
+                    <template x-if="catModules.length > 0">
+                        <div>
+                            <h3 class="px-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2" x-text="cat"></h3>
+                            <div class="space-y-1">
+                                <template x-for="(module, idx) in modules" :key="idx">
+                                    <template x-if="module.category === cat">
+                                        <button @click="selectModule(idx)" 
+                                            :class="currentModuleIndex === idx ? 'bg-emerald-600/10 text-emerald-400 border-r-2 border-emerald-500' : 'hover:bg-slate-800 hover:text-white'"
+                                            class="w-full text-left px-4 py-2.5 rounded-l-md text-sm transition-all flex items-center justify-between group">
+                                            <div class="flex items-center gap-3">
+                                                <i :class="module.icon" class="text-lg opacity-70 group-hover:opacity-100 transition-opacity"></i>
+                                                <span class="truncate w-40" x-text="module.title"></span>
+                                            </div>
+                                            <i x-show="readModules.has(idx)" class="ph-fill ph-check-circle text-emerald-500 text-xs"></i>
+                                        </button>
+                                    </template>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </nav>
+
+        <!-- Footer / Tribute Developer -->
+        <div class="p-4 bg-slate-950 border-t border-slate-800 text-xs w-full">
+            <p class="font-semibold text-emerald-500 mb-1">Developed by :</p>
+            <p class="font-medium text-white truncate">Eka Rahmat Hidayat, M.Si</p>
+            <div class="flex gap-2 mt-1 truncate"><i class="ph ph-whatsapp text-green-500"></i> 0857-10000-292</div>
+            <div class="flex gap-2 mt-1 truncate"><i class="ph ph-instagram-logo text-pink-500"></i> @ngopi.hijrah</div>
+        </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div x-show="mobileMenuOpen" @click="mobileMenuOpen = false" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden top-16"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full w-full bg-slate-50 relative pt-16 lg:pt-0">
+        
+        <!-- Header Desktop -->
+        <header class="hidden lg:flex h-16 bg-white border-b border-slate-200 items-center justify-between px-10 sticky top-0 z-20 shadow-sm">
+            <div>
+                <h2 class="font-bold text-slate-800 text-lg" x-text="modules[currentModuleIndex].title"></h2>
+                <p class="text-xs text-slate-500" x-text="modules[currentModuleIndex].subtitle"></p>
+            </div>
+            <!-- Progress -->
+            <div class="flex items-center gap-4 ml-auto">
+                <div class="text-right hidden sm:block">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Progress</p>
+                    <p class="text-sm font-bold text-emerald-600 font-mono" x-text="progressPercentage + '%'"></p>
+                </div>
+                <div class="w-32 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                    <div class="h-full bg-emerald-500 transition-all duration-700 ease-out" :style="'width: ' + progressPercentage + '%'"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Header Mobile (Sub) -->
+        <div class="lg:hidden px-4 py-3 bg-white border-b border-slate-200 flex justify-between items-center shadow-sm">
+             <div>
+                <h2 class="font-bold text-slate-800 text-sm" x-text="modules[currentModuleIndex].title"></h2>
+                <p class="text-[10px] text-slate-500" x-text="modules[currentModuleIndex].subtitle"></p>
+            </div>
+             <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div class="h-full bg-emerald-500 transition-all duration-700 ease-out" :style="'width: ' + progressPercentage + '%'"></div>
+            </div>
+        </div>
+
+        <!-- Content Body -->
+        <div class="flex-1 overflow-y-auto p-4 lg:p-10 pb-24 scroll-smooth">
+            
+            <!-- CONTENT MODULE VIEW -->
+            <template x-if="modules[currentModuleIndex].type === 'content'">
+                <div class="w-full max-w-4xl mx-auto animate-fade-in">
+                    
+                    <!-- Tabs -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6 flex flex-wrap sm:flex-nowrap">
+                        <template x-for="tab in ['Resume', 'Dalil', 'Pengayaan']">
+                            <button @click="activeTab = tab"
+                                :class="activeTab === tab ? 'bg-emerald-50 text-emerald-700 border-b-2 border-emerald-600 font-bold' : 'text-slate-500 hover:bg-slate-50'"
+                                class="w-full sm:flex-1 py-4 text-sm transition-colors relative">
+                                <span x-text="tab"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Tab Contents -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 min-h-[400px]">
+                        
+                        <!-- Resume Tab -->
+                        <div x-show="activeTab === 'Resume'" class="space-y-6">
+                            <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                                <i class="ph-fill ph-list-checks text-emerald-500 text-xl"></i>
+                                <h3 class="font-bold text-slate-800">Detail Materi Pembahasan</h3>
+                            </div>
+                            <ul class="space-y-4">
+                                <template x-for="(point, idx) in modules[currentModuleIndex].content.resume">
+                                    <li class="flex gap-4 group">
+                                        <div class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold mt-0.5 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                                            <i class="ph-bold ph-check"></i>
+                                        </div>
+                                        <p class="text-slate-600 leading-relaxed text-sm lg:text-base text-justify" x-text="point"></p>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <!-- Dalil Tab -->
+                        <div x-show="activeTab === 'Dalil'" class="space-y-6">
+                            <template x-for="quote in modules[currentModuleIndex].content.quotes">
+                                <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 hover:border-emerald-200 transition-colors w-full">
+                                    <div class="flex justify-between items-start mb-4">
+                                        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 bg-white px-2 py-1 rounded border border-slate-200" x-text="quote.source"></span>
+                                        <i class="ph-fill ph-quotes text-slate-300 text-2xl"></i>
+                                    </div>
+                                    <!-- Arabic -->
+                                    <p class="arabic-text mb-4 break-words text-right w-full" x-text="quote.arabic"></p>
+                                    <!-- Translation -->
+                                    <p class="text-slate-600 italic text-sm border-l-4 border-emerald-400 pl-4 py-1 bg-white rounded-r leading-relaxed text-justify" x-text="'&quot;' + quote.text + '&quot;'"></p>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Pengayaan Tab -->
+                        <div x-show="activeTab === 'Pengayaan'" class="space-y-6">
+                            <template x-for="item in modules[currentModuleIndex].content.enrichment">
+                                <div class="bg-amber-50 rounded-xl p-6 border border-amber-100 w-full">
+                                    <h4 class="font-bold text-amber-900 mb-2 flex items-center gap-2">
+                                        <i class="ph-fill ph-lightbulb text-amber-500"></i>
+                                        <span x-text="item.title"></span>
+                                    </h4>
+                                    <p class="text-slate-700 text-sm leading-relaxed text-justify" x-text="item.desc"></p>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+
+                    <!-- Action -->
+                    <div class="mt-8 flex justify-end">
+                        <button @click="markAsRead(currentModuleIndex)" 
+                            x-show="!readModules.has(currentModuleIndex)"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-emerald-200 flex items-center gap-2 transition-transform active:scale-95">
+                            <span>Selesai Dibaca</span>
+                            <i class="ph-bold ph-arrow-right"></i>
+                        </button>
+                        <div x-show="readModules.has(currentModuleIndex)" class="flex items-center gap-2 text-emerald-600 font-bold bg-emerald-50 px-6 py-3 rounded-full border border-emerald-100">
+                            <i class="ph-fill ph-check-circle text-xl"></i>
+                            <span>Modul Terselesaikan</span>
+                        </div>
+                    </div>
+
+                </div>
+            </template>
+
+            <!-- QUIZ VIEW -->
+            <template x-if="modules[currentModuleIndex].type === 'quiz'">
+                <div class="w-full max-w-full lg:max-w-3xl mx-auto animate-fade-in bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                    
+                    <!-- Start Screen -->
+                    <div x-show="!quizStarted && !showQuizResult" class="p-12 text-center">
+                        <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="ph-fill ph-exam text-4xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2">Evaluasi Akhir</h2>
+                        <p class="text-slate-500 mb-8">Uji pemahaman Anda dengan 50 soal komprehensif.</p>
+                        <button @click="quizStarted = true" class="bg-slate-900 text-white px-8 py-3 rounded-full font-bold hover:bg-slate-800 transition-colors w-full sm:w-auto">
+                            Mulai Ujian (50 Soal)
+                        </button>
+                    </div>
+
+                    <!-- Quiz Gameplay -->
+                    <div x-show="quizStarted && !showQuizResult">
+                        <div class="bg-slate-50 px-8 py-4 border-b border-slate-200 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Soal <span x-text="currentQuestionIndex + 1"></span> / <span x-text="quizQuestions.length"></span></span>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded" x-text="'Skor: ' + score"></span>
+                        </div>
+                        
+                        <div class="p-8">
+                            <h3 class="text-lg font-bold text-slate-800 mb-6 leading-relaxed" x-text="quizQuestions[currentQuestionIndex].q"></h3>
+                            
+                            <div class="space-y-3">
+                                <template x-for="(option, idx) in quizQuestions[currentQuestionIndex].options">
+                                    <button @click="selectAnswer(idx)"
+                                        :disabled="selectedOption !== null"
+                                        class="w-full text-left p-4 rounded-xl border-2 transition-all relative flex justify-between items-center group"
+                                        :class="{
+                                            'border-slate-100 hover:border-slate-300 hover:bg-slate-50': selectedOption === null,
+                                            'border-emerald-500 bg-emerald-50 text-emerald-800': selectedOption !== null && idx === quizQuestions[currentQuestionIndex].correct,
+                                            'border-rose-200 bg-rose-50 text-rose-800': selectedOption === idx && idx !== quizQuestions[currentQuestionIndex].correct,
+                                            'opacity-50': selectedOption !== null && idx !== quizQuestions[currentQuestionIndex].correct && selectedOption !== idx
+                                        }">
+                                        <span x-text="option" class="font-medium text-sm"></span>
+                                        <i x-show="selectedOption !== null && idx === quizQuestions[currentQuestionIndex].correct" class="ph-fill ph-check-circle text-emerald-500 text-xl"></i>
+                                        <i x-show="selectedOption === idx && idx !== quizQuestions[currentQuestionIndex].correct" class="ph-fill ph-x-circle text-rose-500 text-xl"></i>
+                                    </button>
+                                </template>
+                            </div>
+
+                            <!-- Feedback -->
+                            <div x-show="selectedOption !== null" class="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200 animate-fade-in">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Penjelasan:</p>
+                                <p class="text-sm text-slate-700" x-text="quizQuestions[currentQuestionIndex].hint"></p>
+                            </div>
+
+                            <div class="mt-8 flex justify-end">
+                                <button x-show="selectedOption !== null" @click="nextQuestion()" class="bg-slate-900 text-white px-6 py-2 rounded-lg font-bold text-sm flex items-center gap-2 hover:bg-slate-800">
+                                    <span>Lanjut</span>
+                                    <i class="ph-bold ph-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result -->
+                    <div x-show="showQuizResult" class="p-12 text-center animate-fade-in">
+                        <div class="w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-6"
+                            :class="score >= 35 ? 'bg-emerald-100 text-emerald-600' : 'bg-orange-100 text-orange-600'">
+                            <i class="ph-fill text-5xl" :class="score >= 35 ? 'ph-trophy' : 'ph-smiley-meh'"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2">Evaluasi Selesai!</h2>
+                        <div class="text-5xl font-black text-slate-900 mb-2 tracking-tight" x-text="Math.round((score / 50) * 100)"></div>
+                        <p class="text-slate-500 mb-8 text-sm">Nilai Akhir Anda (<span x-text="score"></span>/50 Benar)</p>
+                        <div class="flex flex-col sm:flex-row justify-center gap-3">
+                            <button @click="restartQuiz()" class="px-6 py-2 border border-slate-300 rounded-full font-bold text-slate-600 hover:bg-slate-50 text-sm">Ulangi Ujian</button>
+                            <button @click="selectModule(0)" class="px-6 py-2 bg-emerald-600 rounded-full font-bold text-white hover:bg-emerald-700 text-sm">Kembali ke Materi</button>
+                        </div>
+                    </div>
+
+                </div>
+            </template>
+
+        </div>
+    </main>
+</body>
+</html>
